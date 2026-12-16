@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2563EB">
+<title>Quản trị cuộc thi - Trường TH&amp;THCS Rạch Chèo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#C8102E; --red-dark:#9B0B22; --red-deep:#6E0616;
+    --gold:#F5C518; --gold-dark:#B8860B; --gold-soft:#FFF4C9;
+    --bg:#FAF5EE; --card:#FFFFFF; --ink:#2A1A1A; --ink-soft:#6B5858; --line:#EADCD0;
+    --paper:var(--bg); --seal:var(--red); --seal-dark:var(--red-dark); --gold-old:var(--gold-dark);
+  }
+  *{ box-sizing:border-box; }
+  html{ background:var(--bg); }
+  body{
+    margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    font-family:'Be Vietnam Pro',sans-serif; color:var(--ink); line-height:1.5;
+    background:
+      radial-gradient(900px 420px at 50% -80px, rgba(200,16,46,.10), transparent 70%),
+      linear-gradient(180deg,#FBF6EF 0%,#F6EEE4 100%);
+  }
+  :focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+
+  .site-header{
+    width:100%; color:#fff; position:relative;
+    background:linear-gradient(110deg,var(--red-deep) 0%,var(--red) 55%,#DD1F3A 100%);
+    border-bottom:4px solid var(--gold);
+    box-shadow:0 10px 30px -14px rgba(110,6,22,.7);
+  }
+  .site-header::after{
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.12;
+    background:repeating-linear-gradient(135deg,#fff 0 1px,transparent 1px 14px);
+  }
+  .site-header-inner{ position:relative; z-index:1; max-width:760px; margin:0 auto; padding:16px 20px; display:flex; align-items:center; gap:14px; }
+  .emblem{
+    flex:none; width:48px; height:48px; border-radius:50%; background:var(--gold); color:var(--red);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 0 0 3px rgba(255,255,255,.25), 0 6px 14px -6px rgba(0,0,0,.5);
+  }
+  .emblem svg{ width:28px; height:28px; fill:var(--red); }
+  .org{ font-size:12.5px; font-weight:700; color:#FFE9A8; letter-spacing:.04em; }
+  .site-name{ font-family:'Noto Serif',serif; font-size:20px; font-weight:700; letter-spacing:.02em; line-height:1.25; }
+  .site-sub{ font-size:12px; color:#FFD9DE; margin-top:2px; }
+
+  .card{
+    position:relative; width:calc(100% - 32px); max-width:480px; margin:28px 16px 56px;
+    background:var(--card); border:1px solid var(--line); border-top:5px solid var(--red);
+    border-radius:16px; padding:32px 30px 30px; overflow:hidden;
+    box-shadow:0 1px 2px rgba(110,6,22,.06), 0 28px 60px -28px rgba(110,6,22,.35);
+  }
+  .perforation{ display:none; }
+  .eyebrow{ text-align:center; font-size:12.5px; font-weight:600; color:var(--gold-dark); margin:0 0 6px; }
+  h1{ font-family:'Noto Serif',serif; font-weight:700; text-align:center; font-size:24px; line-height:1.3; margin:0 0 10px; color:var(--red-dark); }
+  .rule{ width:96px; height:3px; margin:0 auto 24px; border-radius:2px; position:relative;
+    background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--red) 50%,var(--gold) 80%,transparent); }
+  label{ display:block; font-size:13px; font-weight:600; color:var(--ink-soft); margin-bottom:7px; }
+  .field{ margin-bottom:18px; }
+  input[type="text"],input[type="password"],input[type="datetime-local"],select#contestSelect{
+    width:100%; font-family:inherit; font-size:15px; padding:12px 14px; color:var(--ink);
+    border:1.5px solid var(--line); border-radius:10px; background:#FFFCF9; outline:none;
+    transition:border-color .15s, box-shadow .15s, background .15s;
+  }
+  input:focus,select#contestSelect:focus{ border-color:var(--red); background:#fff; box-shadow:0 0 0 4px rgba(200,16,46,.12); }
+  input::placeholder{ color:#B3A5A0; }
+  select#contestSelect{ appearance:none; cursor:pointer; padding-right:38px;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23C8102E' stroke-width='3'><path d='M5 9l7 7 7-7'/></svg>");
+    background-repeat:no-repeat; background-position:right 14px center; }
+  .contest-select-hint{ font-size:12px; color:var(--ink-soft); margin-top:6px; }
+
+  .btn{
+    width:100%; border:none; border-radius:10px; padding:14px 18px; margin-top:6px; cursor:pointer;
+    font-family:inherit; font-size:15px; font-weight:700; letter-spacing:.02em; color:#fff;
+    background:linear-gradient(180deg,#D9142F 0%,var(--red-dark) 100%);
+    box-shadow:0 10px 20px -10px rgba(200,16,46,.8), inset 0 -3px 0 rgba(0,0,0,.14);
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    transition:transform .12s, box-shadow .12s, filter .12s;
+  }
+  .btn:hover:not(:disabled){ transform:translateY(-1px); filter:brightness(1.06); }
+  .btn:active:not(:disabled){ transform:translateY(0); }
+  .btn:disabled{ opacity:.6; cursor:not-allowed; }
+  .btn-secondary{ background:#fff; color:var(--red-dark); border:1.5px solid var(--red); box-shadow:none; }
+  .btn-secondary:hover:not(:disabled){ background:var(--gold-soft); filter:none; }
+  .spinner{ width:16px; height:16px; border:2.5px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; display:none; }
+  .btn-secondary .spinner{ border-color:rgba(200,16,46,.25); border-top-color:var(--red); }
+  .btn.loading .spinner{ display:inline-block; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce){ *{ animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+  .card{ max-width:720px; }
+  .msg{ font-size:13px; text-align:center; margin-top:12px; display:none; padding:10px 12px; border-radius:8px; }
+  .msg.error{ background:#FDECEE; border:1px solid #F3B8C0; color:var(--red-dark); }
+  .msg.success{ background:#E7F5EA; border:1px solid #B9E0C1; color:#1E7B3A; }
+  hr.divider{ border:none; height:1px; margin:28px 0; background:linear-gradient(90deg,transparent,var(--line) 15%,var(--line) 85%,transparent); }
+  .hint{ font-size:12px; color:var(--ink-soft); margin-top:8px; text-align:center; }
+  .section-title{ font-family:'Noto Serif',serif; font-size:18px; font-weight:700; color:var(--red-dark); margin:0 0 6px; padding-left:12px; border-left:4px solid var(--gold); }
+  .section-sub{ font-size:13px; color:var(--ink-soft); margin:0 0 14px; }
+  .btn-row{ display:flex; gap:10px; }
+  .btn-row .btn{ margin-top:0; }
+  .btn-new-contest{ background:linear-gradient(180deg,#FFD84A 0%,var(--gold) 100%); color:var(--red-deep); box-shadow:0 10px 20px -10px rgba(184,134,11,.9), inset 0 -3px 0 rgba(0,0,0,.1); }
+  .btn-new-contest .spinner{ border-color:rgba(110,6,22,.25); border-top-color:var(--red-deep); }
+
+  .entries-wrap{ margin-top:12px; overflow-x:auto; border:1px solid var(--line); border-radius:12px; }
+  .entries-empty,.contests-empty{ padding:22px; text-align:center; font-size:13.5px; color:var(--ink-soft); background:#FFF9F5; border:1px dashed var(--line); border-radius:12px; }
+  .entries-wrap .entries-empty{ border:none; }
+  .entries-table,.contests-table{ width:100%; border-collapse:collapse; font-size:13px; }
+  .contests-table{ border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .entries-table th,.contests-table th{ text-align:left; font-size:12px; font-weight:700; color:#fff; background:linear-gradient(110deg,var(--red-dark),var(--red)); padding:10px 12px; white-space:nowrap; }
+  .entries-table td,.contests-table td{ padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  .entries-table tbody tr:nth-child(even),.contests-table tbody tr:nth-child(even){ background:#FFF9F5; }
+  .entries-table tbody tr:hover,.contests-table tbody tr:hover{ background:var(--gold-soft); }
+  .entries-table td.stt{ width:34px; color:var(--ink-soft); font-weight:600; }
+  .entries-table a{ color:var(--red); font-weight:600; text-decoration:none; }
+  .entries-table a:hover{ color:var(--red-dark); text-decoration:underline; }
+  .entries-table .time,.contests-table .cdate{ font-size:12px; color:var(--ink-soft); }
+  .contests-table .cname{ font-weight:600; color:var(--ink); }
+  .badge{ display:inline-block; font-size:11px; font-weight:700; padding:3px 10px; border-radius:999px; white-space:nowrap; }
+  .badge-open{ background:#E3F4E7; color:#1E7B3A; }
+  .badge-upcoming{ background:var(--gold-soft); color:#8A6100; }
+  .badge-closed{ background:#F0E9E4; color:#7C6E69; }
+  .row-actions{ display:flex; gap:6px; white-space:nowrap; }
+  .row-actions button,.del-btn{ font-family:inherit; font-size:12px; font-weight:600; padding:5px 10px; border-radius:7px; cursor:pointer; background:#fff; color:var(--ink-soft); border:1px solid var(--line); transition:.15s; }
+  .row-actions button:hover{ border-color:var(--gold-dark); color:var(--red-deep); background:var(--gold-soft); }
+  .row-actions button.view-btn:hover{ border-color:var(--red); color:var(--red-dark); background:#FFF1EE; }
+  .row-actions button.delete-btn:hover,.del-btn:hover:not(:disabled){ background:var(--red); border-color:var(--red); color:#fff; }
+  .del-btn:disabled{ opacity:.5; cursor:not-allowed; }
+  .editing-banner{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px; padding:10px 14px; font-size:13px; background:var(--gold-soft); border:1px solid var(--gold); border-left:4px solid var(--red); border-radius:10px; color:var(--red-deep); }
+  .editing-banner button{ font-family:inherit; font-size:12px; font-weight:600; background:#fff; border:1px solid var(--red); color:var(--red-dark); border-radius:7px; padding:5px 10px; cursor:pointer; }
+  .editing-banner button:hover{ background:var(--red); color:#fff; }
+  .active-contest-note{ font-size:13px; margin-bottom:12px; padding:9px 12px; border-radius:8px; background:#FFF1EE; color:var(--ink-soft); border:1px solid #F3D3D0; }
+  .active-contest-note b{ color:var(--red-dark); }
+  .logout-link{ display:block; width:100%; margin-top:26px; padding:10px; background:none; border:none; font-family:inherit; font-size:13px; font-weight:600; color:var(--ink-soft); cursor:pointer; text-align:center; border-radius:8px; }
+  .logout-link:hover{ color:var(--red-dark); background:#FFF1EE; }
+  .gate-icon{ width:60px; height:60px; margin:0 auto 16px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; background:var(--gold-soft); border:2px solid var(--gold); }
+  #loginGate{ max-width:360px; margin:0 auto; }
+  @media (max-width:560px){ .card{ padding:26px 16px 22px; } .btn-row{ flex-direction:column; } }
+
+
+  /* ====================== GIAO DIỆN GIÁO DỤC (xanh – chàm – vàng) ====================== */
+  :root{
+    --red:#2563EB; --red-dark:#1D4ED8; --red-deep:#1E3A8A;
+    --gold:#FFC53D; --gold-dark:#D97706; --gold-soft:#FFF4D1;
+    --bg:#F3F7FF; --card:#FFFFFF; --ink:#0F1B3D; --ink-soft:#5B6784; --line:#E1E8F5;
+    --indigo:#4F46E5; --teal:#12B5A6; --coral:#F2564B; --sky:#EAF1FF; --navy:#14235C;
+  }
+  html{ background:var(--bg); }
+  body{
+    background:
+      radial-gradient(900px 420px at 50% -120px, rgba(79,70,229,.10), transparent 70%),
+      radial-gradient(#D3DFF6 1.1px, transparent 1.3px) 0 0/24px 24px,
+      var(--bg);
+  }
+  h1,h2,.locked h2,.success h2,.modal-card h2,.section-title,.entries-title,.site-name,.cw-time,.cw-num,.cw-count-label{ font-family:'Baloo 2','Be Vietnam Pro',sans-serif; }
+  :focus-visible{ outline:3px solid var(--indigo); outline-offset:2px; }
+
+  /* ---- Banner ---- */
+  .site-header{
+    overflow:hidden; border-bottom:0; box-shadow:none; padding-bottom:22px;
+    background:
+      radial-gradient(620px 300px at 88% -30%, rgba(255,197,61,.30), transparent 62%),
+      linear-gradient(120deg,#1E3A8A 0%,#2563EB 52%,#4F46E5 100%);
+  }
+  .site-header::before,.site-header::after{ display:none; }
+  .site-header .deco{ position:absolute; right:0; top:0; width:560px; height:100%; pointer-events:none; z-index:0; }
+  .site-header-inner{ position:relative; z-index:1; max-width:960px; padding:26px 24px 20px; gap:18px; }
+  .emblem{ width:70px; height:70px; border-radius:22px; background:#fff; padding:0;
+    box-shadow:0 16px 26px -14px rgba(8,20,70,.75), 0 0 0 4px rgba(255,255,255,.22); }
+  .emblem svg{ width:46px; height:46px; fill:none; display:block; }
+  .org{ display:inline-block; padding:3px 12px; border-radius:999px; background:rgba(255,255,255,.17); color:#FFE9A8;
+    font-size:12px; font-weight:700; letter-spacing:.02em; }
+  .site-name{ font-size:31px; font-weight:800; letter-spacing:.01em; line-height:1.12; margin-top:6px; text-shadow:0 2px 0 rgba(8,20,70,.22); }
+  .site-sub{ font-size:13.5px; color:#D6E4FF; margin-top:2px; }
+  .site-sub::before{ display:none; }
+  .wave{ position:absolute; left:0; right:0; bottom:-1px; width:100%; height:26px; display:block; z-index:1; }
+
+  /* ---- Khung nội dung ---- */
+  .card{
+    margin:26px 16px 56px; padding:40px 32px 32px; border:1px solid var(--line); border-top:0; border-radius:22px;
+    box-shadow:0 1px 2px rgba(30,58,138,.05), 0 36px 64px -34px rgba(37,99,235,.40);
+  }
+  .card::before{
+    content:""; position:absolute; left:0; right:0; top:0; height:7px; border:0;
+    background:linear-gradient(90deg,#2563EB 0 42%,#4F46E5 42% 72%,#FFC53D 72% 88%,#12B5A6 88%);
+  }
+  .eyebrow{ display:table; margin:0 auto 8px; padding:4px 14px; border-radius:999px; background:var(--sky); color:var(--red-dark); font-size:12px; font-weight:700; letter-spacing:.02em; }
+  .eyebrow::before,.eyebrow::after{ content:none; }
+  h1{ font-size:30px; font-weight:800; line-height:1.18; color:var(--navy); text-transform:none; letter-spacing:0; margin:0 0 10px; }
+  .rule{ width:64px; height:6px; margin:0 auto 24px; border-radius:99px; background:linear-gradient(90deg,#2563EB,#4F46E5 60%,#FFC53D); }
+  .rule::after{ content:none; }
+
+  label{ color:#46526F; }
+  input[type="text"],input[type="password"],input[type="datetime-local"],select#contestSelect{
+    border-radius:12px; border:1.5px solid #D3DDF0; background:#F8FAFF;
+  }
+  input:focus,select#contestSelect:focus{ border-color:var(--red); background:#fff; box-shadow:0 0 0 4px rgba(37,99,235,.16); }
+  input::placeholder{ color:#9AA6C2; }
+  select#contestSelect{ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%232563EB' stroke-width='3'><path d='M5 9l7 7 7-7'/></svg>"); }
+
+  .btn{
+    border-radius:14px; letter-spacing:.02em;
+    background:linear-gradient(135deg,#2563EB 0%,#4F46E5 100%);
+    box-shadow:0 16px 26px -14px rgba(37,99,235,.95);
+  }
+  .btn:hover:not(:disabled){ filter:brightness(1.07); transform:translateY(-2px); }
+  .btn-secondary{ background:#fff; color:var(--red-dark); border:1.5px solid var(--red); box-shadow:none; }
+  .btn-secondary:hover:not(:disabled){ background:var(--sky); }
+  .btn-secondary .spinner{ border-color:rgba(37,99,235,.25); border-top-color:var(--red); }
+  .btn-new-contest{ background:linear-gradient(135deg,#FFC53D,#FF9F1C); color:#3B2400; box-shadow:0 16px 26px -14px rgba(217,119,6,.95); }
+
+  .dropzone{ border:2px dashed #9DB7F5; border-radius:16px; background:#F5F8FF; }
+  .dropzone:hover,.dropzone.dragover{ border-color:var(--red); background:var(--sky); }
+  .dropzone.has-file{ border-style:solid; border-color:var(--teal); background:#E8F8F5; }
+  .dz-icon{ color:var(--red); }
+  .dz-filename{ color:#0B7F73; }
+  .error-msg{ background:#FFECEA; border:1px solid #FAC5C0; color:#B42318; border-radius:10px; }
+
+  .locked-icon{ background:var(--sky); color:var(--red); border:2px solid #BFD3FF; }
+  .locked h2,.success h2,.modal-card h2{ color:var(--navy); font-weight:800; }
+  .success p b{ color:var(--red-dark); }
+  .stamp{
+    width:108px; height:108px; border:4px solid #fff; color:#FFE08A;
+    background:radial-gradient(circle at 35% 28%,#2DD4BF,#0E9F8E);
+    box-shadow:0 0 0 5px #BDEFE7, 0 18px 30px -12px rgba(14,159,142,.8);
+  }
+  .stamp .stamp-text{ color:#fff; }
+
+  .admin-link{ color:var(--red-dark); background:#fff; border:1px solid var(--line); box-shadow:0 8px 18px -10px rgba(30,58,138,.5); opacity:.95; }
+  .admin-link:hover{ background:var(--sky); border-color:var(--red); }
+
+  .toast{ background:linear-gradient(110deg,#1E3A8A,#2563EB); border:1px solid rgba(255,255,255,.25); box-shadow:0 18px 36px -14px rgba(30,58,138,.8); border-radius:14px; }
+  .toast .toast-icon{ background:var(--gold); color:#3B2400; }
+  .toast .toast-close{ color:#CFE0FF; }
+  .modal-overlay{ background:rgba(15,27,61,.55); }
+  .modal-card{ border-top:0; border-radius:22px; box-shadow:0 30px 60px -20px rgba(15,27,61,.55); position:relative; overflow:hidden; }
+  .modal-card::before{ content:""; position:absolute; left:0; right:0; top:0; height:6px; background:linear-gradient(90deg,#2563EB,#4F46E5 60%,#FFC53D); }
+  .modal-icon{ background:var(--sky); color:var(--red); border:2px solid #BFD3FF; }
+
+  .tabs{ background:#E8EFFC; border-radius:14px; padding:4px; }
+  .tab-btn{ border-radius:11px; }
+  .tab-btn:hover{ color:var(--red-dark); }
+  .tab-btn.active{ background:#fff; color:var(--red-dark); box-shadow:0 6px 14px -8px rgba(30,58,138,.55); }
+  .year-pill{ border-radius:999px; }
+  .year-pill:hover{ border-color:var(--red); color:var(--red-dark); }
+  .year-pill.active{ background:var(--gold); border-color:#F0AE1B; color:#3B2400; }
+  .contest-list-item{ border-left:4px solid var(--red); border-radius:14px; }
+  .contest-list-item:hover{ border-left-color:var(--gold-dark); box-shadow:0 14px 26px -18px rgba(37,99,235,.7); }
+  .status-open,.badge-open{ background:#DDF7EF; color:#0B7F63; }
+  .status-upcoming,.badge-upcoming{ background:#FFF1CC; color:#96600A; }
+  .status-closed,.badge-closed{ background:#ECF0F7; color:#6B7690; }
+  .entries-back{ color:var(--red); }
+  .entries-title{ color:var(--navy); font-weight:800; }
+  .entries-list{ border-radius:14px; }
+  .entry-row:nth-child(even){ background:#F8FAFF; }
+  .entry-row .idx{ background:var(--red); color:#fff; }
+
+  /* ---- Admin ---- */
+  .section-title{ position:relative; padding-left:14px; border-left:0; color:var(--navy); font-weight:800; font-size:20px; }
+  .section-title::before{ content:""; position:absolute; left:0; top:4px; bottom:4px; width:5px; border-radius:4px; background:linear-gradient(180deg,#2563EB,#4F46E5); }
+  hr.divider{ background:linear-gradient(90deg,transparent,#CBD8F3 20%,#CBD8F3 80%,transparent); height:1.5px; }
+  .entries-wrap,.contests-table{ border-radius:14px; border-color:var(--line); }
+  .entries-empty,.contests-empty{ background:#F8FAFF; border-radius:14px; }
+  .entries-table th,.contests-table th{ background:#EAF1FF; color:var(--red-deep); border-bottom:2px solid #CFE0FF; padding:12px 12px; }
+  .entries-table tbody tr:nth-child(even),.contests-table tbody tr:nth-child(even){ background:#F8FAFF; }
+  .entries-table tbody tr:hover,.contests-table tbody tr:hover{ background:var(--sky); }
+  .entries-table a{ color:var(--red); }
+  .row-actions button,.del-btn{ border-radius:9px; }
+  .row-actions button:hover{ border-color:var(--red); color:var(--red-dark); background:var(--sky); }
+  .row-actions button.view-btn:hover{ border-color:var(--teal); color:#0B7F73; background:#E8F8F5; }
+  .row-actions button.delete-btn:hover,.del-btn:hover:not(:disabled){ background:var(--coral); border-color:var(--coral); color:#fff; }
+  .editing-banner{ background:var(--gold-soft); border:1px solid #F5D77F; border-left:4px solid var(--gold-dark); border-radius:12px; }
+  .editing-banner button{ border:1px solid var(--red); color:var(--red-dark); }
+  .editing-banner button:hover{ background:var(--red); color:#fff; }
+  .active-contest-note{ background:var(--sky); border:1px solid #CFE0FF; color:var(--ink-soft); border-radius:12px; }
+  .active-contest-note b{ color:var(--red-dark); }
+  .logout-link:hover{ color:var(--red-dark); background:var(--sky); }
+  .gate-icon{ background:var(--sky); border:2px solid #BFD3FF; }
+
+  /* ---- Chân trang ---- */
+  .site-footer{ width:100%; margin-top:auto; color:#C9D8FA; background:linear-gradient(180deg,#14235C,#0E1A45); border-top:0; position:relative; }
+  .site-footer::before{ content:""; position:absolute; left:0; right:0; top:0; height:4px; background:linear-gradient(90deg,#2563EB 0 42%,#4F46E5 42% 72%,#FFC53D 72% 88%,#12B5A6 88%); }
+  .site-footer-inner{ max-width:960px; margin:0 auto; padding:26px 24px 24px; display:flex; align-items:center; gap:14px; font-size:13px; line-height:1.55; }
+  .site-footer b{ display:block; color:#fff; font-size:14px; letter-spacing:.04em; font-weight:700; }
+  .site-footer span{ color:#A9BDEB; }
+  .foot-logo{ flex:none; width:42px; height:42px; border-radius:13px; background:#fff; display:flex; align-items:center; justify-content:center; }
+  .foot-logo svg{ width:28px; height:28px; }
+
+  /* ---- Pháo giấy khi nộp bài thành công ---- */
+  .confetti{ position:fixed; inset:0; z-index:3000; pointer-events:none; overflow:hidden; }
+  .confetti i{ position:absolute; top:-24px; border-radius:2px; opacity:1; animation:cfFall linear forwards; }
+  @keyframes cfFall{ to{ transform:translate(var(--dx),112vh) rotate(var(--rot)); } }
+
+  .card{ max-width:900px; }
+  .pw-box{ margin-top:26px; border:1px solid var(--line); border-radius:14px; background:#F8FAFF; }
+  .pw-box summary{ list-style:none; cursor:pointer; display:flex; align-items:center; gap:10px; padding:13px 16px; font-family:'Baloo 2','Be Vietnam Pro',sans-serif; font-size:17px; font-weight:800; color:var(--navy); border-radius:14px; }
+  .pw-box summary::-webkit-details-marker{ display:none; }
+  .pw-box summary::before{ content:"🔑"; font-size:16px; }
+  .pw-box summary::after{ content:""; margin-left:auto; width:9px; height:9px; border-right:2.5px solid var(--red); border-bottom:2.5px solid var(--red); transform:rotate(45deg) translateY(-2px); transition:transform .2s; }
+  .pw-box[open] summary::after{ transform:rotate(-135deg) translateY(-2px); }
+  .pw-box summary:hover{ background:var(--sky); }
+  .pw-body{ padding:6px 16px 18px; border-top:1px dashed #CBD8F3; }
+  .pw-body .field{ margin-top:14px; margin-bottom:12px; }
+  .show-pw{ display:flex; align-items:center; gap:8px; margin:0 0 12px; font-size:13px; font-weight:500; color:var(--ink-soft); cursor:pointer; }
+  .show-pw input{ width:16px; height:16px; accent-color:var(--red); }
+  .pw-rule{ font-size:12px; color:var(--ink-soft); margin:-4px 0 10px; }
+
+  @media (max-width:560px){
+    .site-header{ padding-bottom:14px; }
+    .site-header .deco{ width:300px; right:-70px; opacity:.85; }
+    .site-header-inner{ padding:12px 14px 8px; gap:11px; }
+    .emblem{ width:48px; height:48px; border-radius:15px; }
+    .emblem svg{ width:32px; height:32px; }
+    .org{ font-size:10.5px; padding:2px 9px; }
+    .site-name{ font-size:18px; margin-top:3px; }
+    .site-sub{ display:none; }
+    .wave{ height:14px; }
+    .card{ width:calc(100% - 20px); max-width:none; margin:6px 10px 18px; padding:24px 12px 14px; border-radius:18px; }
+    .card::before{ height:5px; }
+    .eyebrow{ display:none; }
+    h1{ font-size:21px; margin:0 0 4px; }
+    .rule{ margin:0 auto 12px; }
+    .site-footer-inner{ padding:14px; font-size:11.5px; }
+    .foot-logo{ width:34px; height:34px; border-radius:10px; }
+    .foot-logo svg{ width:22px; height:22px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <svg class="deco" viewBox="0 0 560 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+  <circle cx="440" cy="70" r="118" fill="#fff" fill-opacity=".07"/>
+  <circle cx="520" cy="190" r="74" fill="#FFC53D" fill-opacity=".20"/>
+  <circle cx="330" cy="190" r="34" fill="#fff" fill-opacity=".08"/>
+  <rect x="300" y="26" width="46" height="46" rx="12" transform="rotate(18 323 49)" fill="#fff" fill-opacity=".09"/>
+  <path d="M470 38l5.5 15 15 5.5-15 5.5-5.5 15-5.5-15-15-5.5 15-5.5z" fill="#FFD166"/>
+  <path d="M388 128l3.6 9.4 9.4 3.6-9.4 3.6-3.6 9.4-3.6-9.4-9.4-3.6 9.4-3.6z" fill="#fff" fill-opacity=".75"/>
+  <path d="M350 100q14-18 28 0t28 0 28 0" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="505" cy="112" r="5" fill="#12B5A6"/>
+  <circle cx="300" cy="150" r="4" fill="#FFD166"/>
+  <path d="M520 20v14M513 27h14" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+</svg>
+  <div class="site-header-inner">
+    <div class="emblem" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+  <path d="M16 31v12c0 6 8 10 16 10s16-4 16-10V31L32 39z" fill="#2563EB"/>
+  <path d="M32 9 61 24 32 39 3 24z" fill="#1E3A8A"/>
+  <path d="M32 17 45 24 32 31 19 24z" fill="#4F46E5" opacity=".7"/>
+  <path d="M56 26.5V43" stroke="#FFC53D" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="56" cy="46" r="3.8" fill="#FFC53D"/>
+</svg></div>
+    <div class="site-titles">
+      <div class="org">Cổng nộp bài dự thi</div>
+      <div class="site-name">TRƯỜNG TH&amp;THCS RẠCH CHÈO</div>
+      <div class="site-sub">Quản trị cuộc thi</div>
+    </div>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <path d="M0 22C180 46 360 4 600 18s420 30 620 8 160-12 220-6V40H0z" fill="#F3F7FF"/>
+</svg>
+</header>
+<div class="card">
+  <div class="eyebrow">Quản trị</div>
+  <h1>THIẾT LẬP CUỘC THI</h1>
+  <div class="rule"></div>
+
+  <div id="loginGate">
+    <div class="gate-icon">🔒</div>
+    <div class="field">
+      <label for="loginPassword">Mật khẩu quản trị</label>
+      <input type="password" id="loginPassword" placeholder="Nhập mật khẩu để vào trang quản trị" autocomplete="current-password">
+    </div>
+    <button class="btn" id="loginBtn">
+      <span class="spinner"></span>
+      <span id="loginLabel">ĐĂNG NHẬP</span>
+    </button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <div id="adminPanel" style="display:none">
+
+  <div class="section-title">Danh sách cuộc thi</div>
+  <div class="section-sub">Có thể tạo nhiều cuộc thi chạy song song cùng lúc. Bấm "Sửa" để đổi tên/ngày, hoặc "Bài nộp" để xem danh sách nộp bài của cuộc thi đó.</div>
+
+  <div class="msg" id="contestsMsg"></div>
+  <div id="contestsEmpty" class="contests-empty" style="display:none">Chưa có cuộc thi nào. Tạo cuộc thi đầu tiên ở form bên dưới.</div>
+  <table class="contests-table" id="contestsTable" style="display:none">
+    <thead>
+      <tr>
+        <th>Tên cuộc thi</th>
+        <th>Trạng thái</th>
+        <th>Thời gian nhận bài</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="contestsBody"></tbody>
+  </table>
+
+  <hr class="divider">
+
+  <div class="editing-banner" id="editingBanner" style="display:none">
+    <span>Đang sửa: <b id="editingContestName"></b></span>
+    <button id="cancelEditBtn">Huỷ sửa</button>
+  </div>
+
+  <div class="section-title" id="formSectionTitle">Tạo cuộc thi mới</div>
+
+  <div class="field">
+    <label for="contestName">Tên cuộc thi</label>
+    <input type="text" id="contestName" placeholder="VD: Cuộc thi ảnh nghệ thuật 2026">
+  </div>
+
+  <div class="field">
+    <label for="openDate">Ngày mở nhận bài</label>
+    <input type="datetime-local" id="openDate">
+  </div>
+
+  <div class="field">
+    <label for="endDate">Ngày kết thúc nhận bài</label>
+    <input type="datetime-local" id="endDate">
+  </div>
+
+  <input type="hidden" id="password">
+
+  <button class="btn btn-new-contest" id="newContestBtn">
+    <span class="spinner"></span>
+    <span id="newContestLabel">🆕 TẠO CUỘC THI MỚI (Sheet + Folder riêng)</span>
+  </button>
+  <div class="hint" id="newContestHint">Sẽ tạo 1 tab dữ liệu mới và 1 thư mục Drive mới đúng theo tên cuộc thi ở trên. Các cuộc thi khác đang chạy không bị ảnh hưởng.</div>
+
+  <button class="btn" id="saveBtn" style="display:none">
+    <span class="spinner"></span>
+    <span id="saveLabel">LƯU THAY ĐỔI</span>
+  </button>
+
+  <div class="msg" id="msgBox"></div>
+
+  <hr class="divider">
+
+  <div class="section-title">Danh sách bài dự thi</div>
+  <div class="section-sub" id="entriesSectionSub">Bấm "Bài nộp" ở 1 cuộc thi trong danh sách phía trên để xem tại đây.</div>
+  <div class="active-contest-note" id="activeContestNote" style="display:none">Đang xem bài nộp của: <b id="viewingContestName"></b></div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" id="loadEntriesBtn" style="flex:1" disabled>
+      <span class="spinner"></span>
+      <span id="loadEntriesLabel">XEM DANH SÁCH</span>
+    </button>
+    <button class="btn btn-secondary" id="exportBtn" style="flex:1" disabled>TẢI CSV</button>
+    <button class="btn btn-secondary" id="exportXlsxBtn" style="flex:1" disabled>TẢI EXCEL (A4)</button>
+  </div>
+
+  <div class="msg" id="entriesMsg"></div>
+
+  <div class="entries-wrap" id="entriesWrap" style="display:none">
+    <table class="entries-table">
+      <thead>
+        <tr>
+          <th>Stt</th>
+          <th>Họ và tên</th>
+          <th>File</th>
+          <th>Thời gian</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="entriesBody"></tbody>
+    </table>
+  </div>
+
+  <details class="pw-box" id="pwBox">
+    <summary>Đổi mật khẩu quản trị</summary>
+    <div class="pw-body">
+      <div class="field">
+        <label for="curPw">Mật khẩu hiện tại</label>
+        <input type="password" id="curPw" autocomplete="current-password">
+      </div>
+      <div class="field">
+        <label for="newPw">Mật khẩu mới</label>
+        <input type="password" id="newPw" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label for="newPw2">Nhập lại mật khẩu mới</label>
+        <input type="password" id="newPw2" autocomplete="new-password">
+      </div>
+      <div class="pw-rule">Từ 6 ký tự trở lên, không bắt đầu hoặc kết thúc bằng khoảng trắng.</div>
+      <label class="show-pw"><input type="checkbox" id="showPw"> Hiện mật khẩu</label>
+      <button class="btn" id="changePwBtn" type="button">
+        <span class="spinner"></span>
+        <span id="changePwLabel">ĐỔI MẬT KHẨU</span>
+      </button>
+      <div class="msg" id="pwMsg"></div>
+    </div>
+  </details>
+
+  <button class="logout-link" id="logoutBtn">Đăng xuất</button>
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span class="foot-logo"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+  <path d="M16 31v12c0 6 8 10 16 10s16-4 16-10V31L32 39z" fill="#2563EB"/>
+  <path d="M32 9 61 24 32 39 3 24z" fill="#1E3A8A"/>
+  <path d="M32 17 45 24 32 31 19 24z" fill="#4F46E5" opacity=".7"/>
+  <path d="M56 26.5V43" stroke="#FFC53D" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="56" cy="46" r="3.8" fill="#FFC53D"/>
+</svg></span>
+    <div>
+      <b>TRƯỜNG TH&amp;THCS RẠCH CHÈO</b>
+      <span>Hệ thống nộp bài dự thi trực tuyến</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Dán URL Web App (Google Apps Script) — giống hệt URL dùng trong index.html
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyGeOgpxt9VsX5sCou9HcGzrFgCd0L9VGk7vGt7BMmsdn7wmmit6CYa0IjA-osaFDPswg/exec";
+
+  const contestName = document.getElementById('contestName');
+  const openDate = document.getElementById('openDate');
+  const endDate = document.getElementById('endDate');
+  const password = document.getElementById('password');
+  const saveBtn = document.getElementById('saveBtn');
+  const saveLabel = document.getElementById('saveLabel');
+  const msgBox = document.getElementById('msgBox');
+  const formSectionTitle = document.getElementById('formSectionTitle');
+  const newContestBtn = document.getElementById('newContestBtn');
+  const newContestLabel = document.getElementById('newContestLabel');
+  const newContestHint = document.getElementById('newContestHint');
+  const editingBanner = document.getElementById('editingBanner');
+  const editingContestNameEl = document.getElementById('editingContestName');
+  const cancelEditBtn = document.getElementById('cancelEditBtn');
+  const NEW_CONTEST_LABEL_DEFAULT = '🆕 TẠO CUỘC THI MỚI (Sheet + Folder riêng)';
+
+  const contestsMsg = document.getElementById('contestsMsg');
+  const contestsEmpty = document.getElementById('contestsEmpty');
+  const contestsTable = document.getElementById('contestsTable');
+  const contestsBody = document.getElementById('contestsBody');
+
+  const loadEntriesBtn = document.getElementById('loadEntriesBtn');
+  const loadEntriesLabel = document.getElementById('loadEntriesLabel');
+  const exportBtn = document.getElementById('exportBtn');
+  const exportXlsxBtn = document.getElementById('exportXlsxBtn');
+  const entriesMsg = document.getElementById('entriesMsg');
+  const entriesWrap = document.getElementById('entriesWrap');
+  const entriesBody = document.getElementById('entriesBody');
+  const entriesSectionSub = document.getElementById('entriesSectionSub');
+  const activeContestNote = document.getElementById('activeContestNote');
+  const viewingContestNameEl = document.getElementById('viewingContestName');
+
+  let allContests = [];      // danh sách tất cả cuộc thi (từ listContestsAdmin)
+  let editingContestId = '';  // '' = đang ở chế độ TẠO MỚI; khác '' = đang SỬA cuộc thi này
+  let viewingContestId = '';  // cuộc thi đang xem danh sách bài nộp
+  let currentEntries = [];
+
+  function showMsg(text, type){
+    msgBox.textContent = text;
+    msgBox.className = `msg ${type}`;
+    msgBox.style.display = 'block';
+  }
+  function showContestsMsg(text, type){
+    contestsMsg.textContent = text;
+    contestsMsg.className = `msg ${type}`;
+    contestsMsg.style.display = 'block';
+  }
+  function showEntriesMsg(text, type){
+    entriesMsg.textContent = text;
+    entriesMsg.className = `msg ${type}`;
+    entriesMsg.style.display = 'block';
+  }
+
+  function toLocalInputValue(isoStr){
+    if(!isoStr) return '';
+    const d = new Date(isoStr);
+    const pad = n => n.toString().padStart(2,'0');
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  function formatVN(dateStr){
+    if(!dateStr) return '';
+    const d = new Date(dateStr);
+    return d.toLocaleString('vi-VN', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric' });
+  }
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML;
+  }
+  function contestStatus(c){
+    const now = new Date();
+    const o = c.openDate ? new Date(c.openDate) : null;
+    const e = c.endDate ? new Date(c.endDate) : null;
+    if(o && now < o) return { key:'upcoming', label:'Sắp mở' };
+    if(e && now > e) return { key:'closed', label:'Đã đóng' };
+    return { key:'open', label:'Đang mở' };
+  }
+
+  // ---------------------- Đăng nhập / chắn mật khẩu ----------------------
+  const loginGate = document.getElementById('loginGate');
+  const adminPanel = document.getElementById('adminPanel');
+  const loginPassword = document.getElementById('loginPassword');
+  const loginBtn = document.getElementById('loginBtn');
+  const loginLabel = document.getElementById('loginLabel');
+  const loginMsg = document.getElementById('loginMsg');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  function showLoginMsg(text){
+    loginMsg.textContent = text;
+    loginMsg.className = 'msg error';
+    loginMsg.style.display = 'block';
+  }
+
+  async function attemptLogin(){
+    if(SCRIPT_URL.includes('PASTE_YOUR')){
+      showLoginMsg('Chưa cấu hình SCRIPT_URL trong file admin.html.');
+      return;
+    }
+    if(!loginPassword.value){
+      showLoginMsg('Vui lòng nhập mật khẩu quản trị.');
+      return;
+    }
+
+    loginMsg.style.display = 'none';
+    loginBtn.disabled = true;
+    loginBtn.classList.add('loading');
+    loginLabel.textContent = 'ĐANG KIỂM TRA...';
+
+    try{
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'verifyPassword', password: loginPassword.value })
+      });
+      const data = await res.json();
+      if(data.status === 'success'){
+        password.value = loginPassword.value; // dùng lại cho các thao tác bên trong
+        loginGate.style.display = 'none';
+        adminPanel.style.display = 'block';
+        loadContestsList();
+      } else {
+        showLoginMsg(data.message || 'Sai mật khẩu quản trị.');
+      }
+    }catch(err){
+      console.error(err);
+      showLoginMsg('Có lỗi khi kiểm tra mật khẩu. Vui lòng thử lại.');
+    }finally{
+      loginBtn.disabled = false;
+      loginBtn.classList.remove('loading');
+      loginLabel.textContent = 'ĐĂNG NHẬP';
+    }
+  }
+
+  loginBtn.addEventListener('click', attemptLogin);
+  loginPassword.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter') attemptLogin();
+  });
+
+  logoutBtn.addEventListener('click', () => {
+    password.value = '';
+    loginPassword.value = '';
+    adminPanel.style.display = 'none';
+    loginGate.style.display = 'block';
+    loginMsg.style.display = 'none';
+    entriesWrap.style.display = 'none';
+    entriesMsg.style.display = 'none';
+    msgBox.style.display = 'none';
+    contestsMsg.style.display = 'none';
+    exitEditMode();
+    allContests = [];
+    viewingContestId = '';
+    activeContestNote.style.display = 'none';
+    loadEntriesBtn.disabled = true;
+  });
+
+  // ---------------------- Danh sách cuộc thi ----------------------
+  async function loadContestsList(){
+    contestsMsg.style.display = 'none';
+    try{
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'listContestsAdmin', password: password.value })
+      });
+      const data = await res.json();
+      if(data.status !== 'success'){
+        showContestsMsg(data.message || 'Không tải được danh sách cuộc thi.', 'error');
+        return;
+      }
+      allContests = data.contests || [];
+      renderContestsList();
+    }catch(err){
+      console.error(err);
+      showContestsMsg('Có lỗi khi tải danh sách cuộc thi.', 'error');
+    }
+  }
+
+  function renderContestsList(){
+    if(allContests.length === 0){
+      contestsTable.style.display = 'none';
+      contestsEmpty.style.display = 'block';
+      return;
+    }
+    contestsEmpty.style.display = 'none';
+    contestsTable.style.display = 'table';
+    contestsBody.innerHTML = '';
+
+    allContests.forEach(c => {
+      const st = contestStatus(c);
+      const dateRange = (c.openDate && c.endDate)
+        ? `${formatVN(c.openDate)} — ${formatVN(c.endDate)}`
+        : 'Chưa đặt thời gian';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="cname">${escapeHtml(c.contestName)}</td>
+        <td><span class="badge badge-${st.key}">${st.label}</span></td>
+        <td class="cdate">${dateRange}</td>
+        <td>
+          <div class="row-actions">
+            <button class="edit-btn" data-id="${c.id}">Sửa</button>
+            <button class="view-btn" data-id="${c.id}">Bài nộp</button>
+            <button class="delete-btn" data-id="${c.id}" data-name="${escapeHtml(c.contestName)}">Xoá</button>
+          </div>
+        </td>
+      `;
+      contestsBody.appendChild(tr);
+    });
+  }
+
+  contestsBody.addEventListener('click', (e) => {
+    const editBtn = e.target.closest('.edit-btn');
+    const viewBtn = e.target.closest('.view-btn');
+    const deleteBtn = e.target.closest('.delete-btn');
+    if(editBtn) enterEditMode(editBtn.dataset.id);
+    if(viewBtn) selectContestForEntries(viewBtn.dataset.id);
+    if(deleteBtn) handleDeleteContest(deleteBtn.dataset.id, deleteBtn.dataset.name);
+  });
+
+  async function handleDeleteContest(id, name){
+    const confirmed = confirm(
+      `Xoá cuộc thi "${name}" khỏi danh sách quản trị?\n\n` +
+      `Tab dữ liệu bài nộp và thư mục Drive của cuộc thi này sẽ được GIỮ NGUYÊN, ` +
+      `chỉ không còn hiện trong trang nộp bài / trang admin / trang xem kết quả nữa.`
+    );
+    if(!confirmed) return;
+
+    contestsMsg.style.display = 'none';
+    try{
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'deleteContest', password: password.value, contestId: id })
+      });
+      const data = await res.json();
+      if(data.status === 'success'){
+        // Nếu đang sửa / đang xem bài nộp của đúng cuộc thi vừa xoá thì thoát chế độ đó
+        if(editingContestId === id) exitEditMode();
+        if(viewingContestId === id){
+          viewingContestId = '';
+          activeContestNote.style.display = 'none';
+          entriesSectionSub.style.display = 'block';
+          entriesWrap.style.display = 'none';
+          loadEntriesBtn.disabled = true;
+        }
+        showContestsMsg(`Đã xoá "${data.contestName}" khỏi danh sách. Dữ liệu trong tab "${data.sheetName}" vẫn còn nguyên.`, 'success');
+        loadContestsList();
+      } else {
+        showContestsMsg(data.message || 'Không thể xoá cuộc thi.', 'error');
+      }
+    }catch(err){
+      console.error(err);
+      showContestsMsg('Có lỗi khi xoá cuộc thi. Vui lòng thử lại.', 'error');
+    }
+  }
+
+  // ---------------------- Chế độ Tạo mới / Sửa cuộc thi ----------------------
+  function enterEditMode(id){
+    const c = allContests.find(x => x.id === id);
+    if(!c) return;
+    editingContestId = id;
+    contestName.value = c.contestName || '';
+    openDate.value = toLocalInputValue(c.openDate);
+    endDate.value = toLocalInputValue(c.endDate);
+
+    formSectionTitle.textContent = 'Sửa cuộc thi';
+    editingBanner.style.display = 'flex';
+    editingContestNameEl.textContent = c.contestName;
+    newContestBtn.style.display = 'none';
+    newContestHint.style.display = 'none';
+    saveBtn.style.display = 'flex';
+    msgBox.style.display = 'none';
+
+    window.scrollTo({ top: document.getElementById('formSectionTitle').offsetTop - 20, behavior: 'smooth' });
+  }
+
+  function exitEditMode(){
+    editingContestId = '';
+    contestName.value = '';
+    openDate.value = '';
+    endDate.value = '';
+    formSectionTitle.textContent = 'Tạo cuộc thi mới';
+    editingBanner.style.display = 'none';
+    newContestBtn.style.display = 'flex';
+    newContestHint.style.display = 'block';
+    saveBtn.style.display = 'none';
+  }
+
+  cancelEditBtn.addEventListener('click', exitEditMode);
+
+  saveBtn.addEventListener('click', async () => {
+    msgBox.style.display = 'none';
+
+    if(!contestName.value.trim()){
+      showMsg('Vui lòng nhập tên cuộc thi.', 'error');
+      return;
+    }
+    if(openDate.value && endDate.value && new Date(openDate.value) >= new Date(endDate.value)){
+      showMsg('Ngày kết thúc phải sau ngày mở.', 'error');
+      return;
+    }
+
+    saveBtn.disabled = true;
+    saveBtn.classList.add('loading');
+    saveLabel.textContent = 'ĐANG LƯU...';
+
+    try{
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'updateSettings',
+          password: password.value,
+          contestId: editingContestId,
+          contestName: contestName.value.trim(),
+          openDate: openDate.value ? new Date(openDate.value).toISOString() : '',
+          endDate: endDate.value ? new Date(endDate.value).toISOString() : ''
+        })
+      });
+      const data = await res.json();
+      if(data.status === 'success'){
+        showMsg('Đã lưu thay đổi.', 'success');
+        exitEditMode();
+        loadContestsList();
+      } else {
+        showMsg(data.message || 'Không thể lưu thay đổi.', 'error');
+      }
+    }catch(err){
+      console.error(err);
+      showMsg('Có lỗi khi lưu. Vui lòng thử lại.', 'error');
+    }finally{
+      saveBtn.disabled = false;
+      saveBtn.classList.remove('loading');
+      saveLabel.textContent = 'LƯU THAY ĐỔI';
+    }
+  });
+
+  newContestBtn.addEventListener('click', async () => {
+    msgBox.style.display = 'none';
+
+    if(!contestName.value.trim()){
+      showMsg('Vui lòng nhập tên cuộc thi trước khi tạo.', 'error');
+      return;
+    }
+    if(openDate.value && endDate.value && new Date(openDate.value) >= new Date(endDate.value)){
+      showMsg('Ngày kết thúc phải sau ngày mở.', 'error');
+      return;
+    }
+
+    const confirmed = confirm(
+      `Tạo cuộc thi mới "${contestName.value.trim()}"?\n\n` +
+      `Hệ thống sẽ tự động tạo 1 tab dữ liệu mới và 1 thư mục Drive mới đúng tên cuộc thi này. ` +
+      `Cuộc thi này sẽ chạy SONG SONG với các cuộc thi khác đang có, không thay thế hay ảnh hưởng gì đến chúng.`
+    );
+    if(!confirmed) return;
+
+    newContestBtn.disabled = true;
+    newContestBtn.classList.add('loading');
+    newContestLabel.textContent = 'ĐANG TẠO...';
+
+    try{
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'createContest',
+          password: password.value,
+          contestName: contestName.value.trim(),
+          openDate: openDate.value ? new Date(openDate.value).toISOString() : '',
+          endDate: endDate.value ? new Date(endDate.value).toISOString() : ''
+        })
+      });
+      const data = await res.json();
+      if(data.status === 'success'){
+        showMsg(`Đã tạo cuộc thi mới. Tab: "${data.sheetName}". Đã tạo thư mục Drive mới.`, 'success');
+        contestName.value = '';
+        openDate.value = '';
+        endDate.value = '';
+        loadContestsList();
+      } else {
+        showMsg(data.message || 'Không thể tạo cuộc thi mới.', 'error');
+      }
+    }catch(err){
+      console.error(err);
+      showMsg('Có lỗi khi tạo cuộc thi mới. Vui lòng thử lại.', 'error');
+    }finally{
+      newContestBtn.disabled = false;
+      newContestBtn.classList.remove('loading');
+      newContestLabel.textContent = NEW_CONTEST_LABEL_DEFAULT;
+    }
+  });
+
+  // ---------------------- Danh sách bài dự thi (theo cuộc thi được chọn) ----------------------
+  function selectContestForEntries(id){
+    const c = allContests.find(x => x.id === id);
+    if(!c) return;
+    viewingContestId = id;
+    viewingContestNameEl.textContent = c.contestName;
+    activeContestNote.style.display = 'block';
+    entriesSectionSub.style.display = 'none';
+    loadEntriesBtn.disabled = false;
+    entriesWrap.style.display = 'none';
+    entriesMsg.style.display = 'none';
+    currentEntries = [];
+    exportBtn.disabled = true; exportXlsxBtn.disabled = true;
+    loadEntries();
+    window.scrollTo({ top: document.getElementById('activeContestNote').offsetTop - 20, behavior: 'smooth' });
+  }
+
+  function renderEntries(entries){
+    currentEntries = entries;
+    entriesBody.innerHTML = '';
+
+    if(entries.length === 0){
+      entriesWrap.innerHTML = '<div class="entries-empty">Chưa có bài dự thi nào.</div>';
+      exportBtn.disabled = true; exportXlsxBtn.disabled = true;
+      return;
+    }
+
+    entries.forEach(entry => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="stt">${entry.stt}</td>
+        <td>${escapeHtml(entry.fullName)}</td>
+        <td><a href="${entry.fileUrl}" target="_blank" rel="noopener">Xem file</a></td>
+        <td class="time">${formatVN(entry.submittedAt)}</td>
+        <td><button class="del-btn" data-row="${entry.row}">Xoá</button></td>
+      `;
+      entriesBody.appendChild(tr);
+    });
+
+    exportBtn.disabled = false; exportXlsxBtn.disabled = false;
+  }
+
+  async function loadEntries(){
+    if(!viewingContestId){
+      showEntriesMsg('Vui lòng chọn 1 cuộc thi ở danh sách phía trên trước.', 'error');
+      return;
+    }
+    entriesMsg.style.display = 'none';
+    loadEntriesBtn.disabled = true;
+    loadEntriesBtn.classList.add('loading');
+    loadEntriesLabel.textContent = 'ĐANG TẢI...';
+
+    try{
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'getEntries', password: password.value, contestId: viewingContestId })
+      });
+      const data = await res.json();
+      if(data.status !== 'success'){
+        showEntriesMsg(data.message || 'Không thể tải danh sách.', 'error');
+        entriesWrap.style.display = 'none';
+        return;
+      }
+      entriesWrap.style.display = 'block';
+      renderEntries(data.entries);
+      showEntriesMsg(`Đã tải ${data.entries.length} bài dự thi.`, 'success');
+    }catch(err){
+      console.error(err);
+      showEntriesMsg('Có lỗi khi tải danh sách. Vui lòng thử lại.', 'error');
+    }finally{
+      loadEntriesBtn.disabled = false;
+      loadEntriesBtn.classList.remove('loading');
+      loadEntriesLabel.textContent = 'XEM DANH SÁCH';
+    }
+  }
+
+  loadEntriesBtn.addEventListener('click', loadEntries);
+
+  entriesBody.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.del-btn');
+    if(!btn) return;
+
+    const row = btn.dataset.row;
+    const entry = currentEntries.find(en => en.row.toString() === row);
+    const name = entry ? entry.fullName : '';
+
+    if(!confirm(`Xoá bài nộp của "${name}"? Thao tác này không thể hoàn tác (chỉ xoá dòng trên Sheet, KHÔNG xoá file trên Drive).`)){
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '...';
+
+    try{
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'deleteEntry', password: password.value, contestId: viewingContestId, row })
+      });
+      const data = await res.json();
+      if(data.status === 'success'){
+        loadEntries(); // tải lại danh sách để cập nhật Stt mới
+      } else {
+        showEntriesMsg(data.message || 'Không thể xoá.', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Xoá';
+      }
+    }catch(err){
+      console.error(err);
+      showEntriesMsg('Có lỗi khi xoá. Vui lòng thử lại.', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Xoá';
+    }
+  });
+
+  exportBtn.addEventListener('click', () => {
+    if(currentEntries.length === 0) return;
+
+    const header = ['Stt','Họ và tên','Link file','Thời gian nộp'];
+    const rows = currentEntries.map(en => [
+      en.stt,
+      `"${(en.fullName || '').replace(/"/g,'""')}"`,
+      en.fileUrl,
+      formatVN(en.submittedAt)
+    ]);
+    const csv = [header.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'danh-sach-bai-du-thi.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+  // ====================== XUẤT EXCEL THEO FILE MẪU (A4, .xlsx) ======================
+  // Mẫu gốc: DANH_SÁCH_TỔNG_HỢP_CÁC_CUỘC_THI.xlsx — chỉ cần sửa chữ ở đây nếu đổi đơn vị / người lập.
+  const XLSX_TEMPLATE = {
+    orgLine1: 'ĐẢNG UỶ TRƯỜNG TH&THCS RẠCH CHÈO',
+    orgLine2: 'CHI BỘ TIỂU HỌC',
+    nationLine1: 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',
+    nationLine2: 'Độc lập - Tự do - Hạnh phúc',
+    titleLine1: 'DANH SÁCH',
+    titleLine2: 'ĐẢNG VIÊN THAM GIA CUỘC THI:',
+    signerTitle: 'NGƯỜI LẬP DANH SÁCH',
+    signerName: 'VÕ VĂN BÉ'
+  };
+  // Ảnh PNG đen 4x2 px, kéo giãn để làm 2 đường gạch dưới tiêu đề như file mẫu
+  const LINE_PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/qH1jAAAAEElEQVR4nGNgYGD4j4ZRBQB7pgf5fzpslgAAAABJRU5ErkJggg==';
+
+  async function buildExcelFromTemplate(entries, contestName){
+    const T = XLSX_TEMPLATE;
+    const FONT = 'Times New Roman';
+    const ROW_H = 24;                          // chiều cao các dòng từ dòng 8 trở xuống (pt)
+    const LINE_H = 18.75;                      // chiều cao mỗi dòng chữ khi ô xuống dòng
+    const thin = { style:'thin' };
+    const allBorders = { top:thin, left:thin, bottom:thin, right:thin };
+    const f = (bold) => ({ name:FONT, size:14, bold: !!bold });
+
+    // Tên sheet = tên cuộc thi (Excel cấm \ / ? * [ ] : và tối đa 31 ký tự)
+    let sheetName = (contestName || '').replace(/[\\\/\?\*\[\]:]/g, ' ').replace(/\s+/g,' ').trim().slice(0,31);
+    if(!sheetName) sheetName = 'Danh sách';
+
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet(sheetName, { views:[{ state:'frozen', ySplit:2 }] });
+
+    // ---- Khổ giấy A4 dọc, vừa khít chiều ngang, lề & căn giữa y như mẫu ----
+    const lastRow = 8 + entries.length + 4;    // dòng cuối của khối chữ ký
+    ws.pageSetup = {
+      paperSize: 9, orientation: 'portrait',
+      fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+      horizontalCentered: true,
+      margins: { left:0.196850393700787, right:0.196850393700787, top:0.393700787401575, bottom:0.393700787401575, header:0, footer:0 },
+      printArea: 'A1:D' + lastRow,
+      printTitlesRow: '7:7'                    // nhiều trang: lặp lại dòng tiêu đề bảng
+    };
+    ws.headerFooter.oddHeader = '&C&P';        // số trang ở giữa đầu trang
+
+    ws.getColumn(1).width = 13.140625;
+    ws.getColumn(2).width = 45.28515625;
+    ws.getColumn(3).width = 50.85546875;
+    ws.getColumn(4).width = 24.28515625;
+
+    // ---- Chiều cao dòng theo mẫu ----
+    [[1,21],[2,21],[3,18.75],[4,35.25],[5,18.75],[6,18.75],[7,50.25]].forEach(([r,h]) => { ws.getRow(r).height = h; });
+
+    // ---- Quốc hiệu / tên đơn vị ----
+    ws.mergeCells('A1:B1'); ws.mergeCells('C1:D1'); ws.mergeCells('A2:B2'); ws.mergeCells('C2:D2');
+    const head = (addr, text, bold) => { const c = ws.getCell(addr); c.value = text; c.font = f(bold); c.alignment = { horizontal:'center' }; };
+    head('A1', T.orgLine1, false);
+    head('C1', T.nationLine1, true);
+    head('A2', T.orgLine2, true);
+    head('C2', T.nationLine2, true);
+
+    // ---- Tiêu đề: tên cuộc thi nối sau "CUỘC THI:" ----
+    ws.mergeCells('A4:D5');
+    const nameUp = (contestName || '').toUpperCase();
+    const line2 = (T.titleLine2 + ' ' + nameUp).trim();
+    const titleLines = Math.max(1, Math.ceil(line2.length / 75));   // ước lượng số dòng khi tên dài
+    ws.getRow(5).height = 18.75 + (titleLines - 1) * LINE_H;
+    const tc = ws.getCell('A4');
+    tc.value = T.titleLine1 + '\n' + line2;
+    tc.font = f(true);
+    tc.alignment = { horizontal:'center', vertical:'middle', wrapText:true };
+
+    // ---- Dòng tiêu đề bảng ----
+    ['STT','Họ và tên','LINK THAM GIA','Ghi chú'].forEach((t, i) => {
+      const c = ws.getCell(7, i + 1);
+      c.value = t; c.font = f(true); c.border = allBorders;
+      c.alignment = { horizontal:'center', vertical:'middle', wrapText:true };
+    });
+
+    // ---- Dữ liệu: mỗi bài nộp 1 dòng; link dài tự xuống dòng nên tăng chiều cao tương ứng ----
+    entries.forEach((en, i) => {
+      const r = 8 + i;
+      const url = en.fileUrl || '';
+      const name = en.fullName || '';
+      const linesC = Math.max(1, Math.ceil(url.length / 38));
+      const linesB = Math.max(1, Math.ceil(name.length / 40));
+      ws.getRow(r).height = Math.max(ROW_H, LINE_H * Math.max(linesC, linesB));
+
+      const a = ws.getCell(r, 1); a.value = en.stt;  a.font = f(false); a.border = allBorders;
+      a.alignment = { horizontal:'center', vertical:'middle' };
+      const b = ws.getCell(r, 2); b.value = name;    b.font = f(false); b.border = allBorders;
+      b.alignment = { horizontal:'left', vertical:'middle', wrapText:true };
+      const c = ws.getCell(r, 3);
+      // Dùng công thức HYPERLINK: bấm được và tự xuống dòng khi link dài (ô hyperlink thường không wrap được)
+      c.value = url ? { formula: 'HYPERLINK("' + url.replace(/"/g, '%22') + '","' + url.replace(/"/g, '%22') + '")', result: url } : '';
+      c.font = { name:FONT, size:14, color:{ argb:'FF0563C1' }, underline:true };
+      c.border = allBorders;
+      c.alignment = { horizontal:'left', vertical:'middle', wrapText:true };
+      const d = ws.getCell(r, 4); d.value = ''; d.font = f(false); d.border = allBorders;
+      d.alignment = { horizontal:'left', vertical:'middle' };
+    });
+
+    // ---- Khối chữ ký (dịch xuống theo số dòng dữ liệu) ----
+    const s0 = 8 + entries.length;             // dòng trống (ngày tháng) như mẫu
+    for(let r = s0; r <= s0 + 4; r++) ws.getRow(r).height = ROW_H;
+    ws.mergeCells('C' + s0 + ':D' + s0);
+    ws.mergeCells('C' + (s0 + 1) + ':D' + (s0 + 1));
+    ws.mergeCells('C' + (s0 + 4) + ':D' + (s0 + 4));
+    [[s0 + 1, T.signerTitle],[s0 + 4, T.signerName]].forEach(([r, t]) => {
+      const c = ws.getCell('C' + r); c.value = t; c.font = f(false); c.alignment = { horizontal:'center' };
+    });
+
+    // ---- 2 đường gạch dưới "CHI BỘ TIỂU HỌC" và "Độc lập - Tự do - Hạnh phúc" ----
+    const imgId = wb.addImage({ base64: LINE_PNG_B64, extension: 'png' });
+    // Toạ độ lấy đúng từ file mẫu (đơn vị EMU): đường 1 dưới "CHI BỘ TIỂU HỌC", đường 2 dưới "Độc lập - Tự do - Hạnh phúc"
+    const row2Emu = Math.round(21 * 12700);
+    ws.addImage(imgId, { tl:{ nativeCol:1, nativeColOff:647700,  nativeRow:1, nativeRowOff:257175 },          ext:{ width:100, height:1 } });
+    ws.addImage(imgId, { tl:{ nativeCol:2, nativeColOff:1609725, nativeRow:1, nativeRowOff:row2Emu - 19050 }, ext:{ width:224, height:1 } });
+
+    return wb.xlsx.writeBuffer();
+  }
+
+  // Nạp thư viện ExcelJS khi bấm nút lần đầu (thử cdnjs, lỗi thì chuyển sang jsDelivr)
+  function loadScript(src){
+    return new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = src; el.onload = resolve; el.onerror = () => reject(new Error('load fail: ' + src));
+      document.head.appendChild(el);
+    });
+  }
+  async function ensureExcelJS(){
+    if(window.ExcelJS) return;
+    try{ await loadScript('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'); }
+    catch(e){ await loadScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'); }
+    if(!window.ExcelJS) throw new Error('ExcelJS not available');
+  }
+
+  exportXlsxBtn.addEventListener('click', async () => {
+    if(currentEntries.length === 0) return;
+    const oldLabel = exportXlsxBtn.textContent;
+    exportXlsxBtn.disabled = true;
+    exportXlsxBtn.textContent = 'ĐANG TẠO...';
+    try{
+      await ensureExcelJS();
+      const name = viewingContestNameEl.textContent || '';
+      const buffer = await buildExcelFromTemplate(currentEntries, name);
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safe = name.replace(/[\\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+      a.href = url;
+      a.download = 'Danh sách' + (safe ? ' - ' + safe : '') + '.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }catch(err){
+      console.error(err);
+      showEntriesMsg('Không tạo được file Excel (có thể do mạng không tải được thư viện). Vui lòng thử lại.', 'error');
+    }finally{
+      exportXlsxBtn.textContent = oldLabel;
+      exportXlsxBtn.disabled = currentEntries.length === 0;
+    }
+  });
+
+  // ---------------------- Đổi mật khẩu quản trị ----------------------
+  const curPw = document.getElementById('curPw');
+  const newPw = document.getElementById('newPw');
+  const newPw2 = document.getElementById('newPw2');
+  const showPw = document.getElementById('showPw');
+  const changePwBtn = document.getElementById('changePwBtn');
+  const changePwLabel = document.getElementById('changePwLabel');
+  const pwMsg = document.getElementById('pwMsg');
+  const pwBox = document.getElementById('pwBox');
+  const PW_MIN = 6, PW_MAX = 64;
+
+  function showPwMsg(text, type){
+    pwMsg.textContent = text;
+    pwMsg.className = `msg ${type}`;
+    pwMsg.style.display = 'block';
+  }
+  function clearPwFields(){
+    curPw.value = ''; newPw.value = ''; newPw2.value = '';
+    showPw.checked = false;
+    [curPw, newPw, newPw2].forEach(el => { el.type = 'password'; });
+  }
+
+  showPw.addEventListener('change', () => {
+    const t = showPw.checked ? 'text' : 'password';
+    [curPw, newPw, newPw2].forEach(el => { el.type = t; });
+  });
+
+  changePwBtn.addEventListener('click', async () => {
+    pwMsg.style.display = 'none';
+    const cur = curPw.value, n1 = newPw.value, n2 = newPw2.value;
+
+    if(!cur || !n1 || !n2){ showPwMsg('Vui lòng nhập đủ 3 ô mật khẩu.', 'error'); return; }
+    if(n1.length < PW_MIN){ showPwMsg(`Mật khẩu mới phải có ít nhất ${PW_MIN} ký tự.`, 'error'); return; }
+    if(n1.length > PW_MAX){ showPwMsg(`Mật khẩu mới tối đa ${PW_MAX} ký tự.`, 'error'); return; }
+    if(n1 !== n1.trim()){ showPwMsg('Mật khẩu mới không được bắt đầu hoặc kết thúc bằng khoảng trắng.', 'error'); return; }
+    if(n1 !== n2){ showPwMsg('Hai ô mật khẩu mới chưa giống nhau.', 'error'); return; }
+    if(n1 === cur){ showPwMsg('Mật khẩu mới phải khác mật khẩu hiện tại.', 'error'); return; }
+
+    changePwBtn.disabled = true;
+    changePwBtn.classList.add('loading');
+    changePwLabel.textContent = 'ĐANG ĐỔI...';
+    try{
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'changePassword', password: cur, newPassword: n1 })
+      });
+      const data = await res.json();
+      if(data.status === 'success'){
+        password.value = n1;            // phiên đang mở tiếp tục dùng mật khẩu mới
+        clearPwFields();
+        showPwMsg('Đã đổi mật khẩu thành công. Lần đăng nhập sau hãy dùng mật khẩu mới.', 'success');
+      } else if(data.message === 'Thiếu dữ liệu.'){
+        // Máy chủ còn chạy Code.gs bản cũ (chưa có chức năng đổi mật khẩu)
+        showPwMsg('Máy chủ chưa cập nhật. Hãy dán Code.gs mới vào Apps Script rồi Deploy phiên bản mới (xem hướng dẫn).', 'error');
+      } else {
+        showPwMsg(data.message || 'Không đổi được mật khẩu.', 'error');
+      }
+    }catch(err){
+      console.error(err);
+      showPwMsg('Có lỗi khi đổi mật khẩu. Vui lòng thử lại.', 'error');
+    }finally{
+      changePwBtn.disabled = false;
+      changePwBtn.classList.remove('loading');
+      changePwLabel.textContent = 'ĐỔI MẬT KHẨU';
+    }
+  });
+  logoutBtn.addEventListener('click', () => { clearPwFields(); pwMsg.style.display = 'none'; pwBox.open = false; });
+</script>
+</body>
+</html>
