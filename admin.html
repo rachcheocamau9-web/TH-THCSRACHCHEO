@@ -1047,14 +1047,14 @@
   // ====================== XUẤT EXCEL THEO FILE MẪU (A4, .xlsx) ======================
   // Mẫu gốc: DANH_SÁCH_TỔNG_HỢP_CÁC_CUỘC_THI.xlsx — chỉ cần sửa chữ ở đây nếu đổi đơn vị / người lập.
   const XLSX_TEMPLATE = {
-    orgLine1: 'ĐẢNG UỶ TRƯỜNG TH&THCS RẠCH CHÈO',
-    orgLine2: 'CHI BỘ TIỂU HỌC',
+    orgLine1: 'UBND XÃ NGUYỄN VIỆT KHÁI',
+    orgLine2: 'TRƯỜNG TH&THCS RẠCH CHÈO',
     nationLine1: 'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',
     nationLine2: 'Độc lập - Tự do - Hạnh phúc',
     titleLine1: 'DANH SÁCH',
     titleLine2: 'ĐẢNG VIÊN THAM GIA CUỘC THI:',
     signerTitle: 'NGƯỜI LẬP DANH SÁCH',
-    signerName: 'VÕ VĂN BÉ'
+    signerName: 'TRẦN THỊ QUỲNH NHƯ'
   };
   // Ảnh PNG đen 4x2 px, kéo giãn để làm 2 đường gạch dưới tiêu đề như file mẫu
   const LINE_PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/qH1jAAAAEElEQVR4nGNgYGD4j4ZRBQB7pgf5fzpslgAAAABJRU5ErkJggg==';
@@ -1158,7 +1158,23 @@
     const imgId = wb.addImage({ base64: LINE_PNG_B64, extension: 'png' });
     // Toạ độ lấy đúng từ file mẫu (đơn vị EMU): đường 1 dưới "CHI BỘ TIỂU HỌC", đường 2 dưới "Độc lập - Tự do - Hạnh phúc"
     const row2Emu = Math.round(21 * 12700);
-    ws.addImage(imgId, { tl:{ nativeCol:1, nativeColOff:647700,  nativeRow:1, nativeRowOff:257175 },          ext:{ width:100, height:1 } });
+    // Đường gạch 1 dài bằng đúng độ dài chữ dòng 2 (in đậm) và nằm giữa khối A2:B2
+    const colPx = w => Math.round(w * 7 + 5);
+    const mergedPx = colPx(13.140625) + colPx(45.28515625);
+    let textPx = T.orgLine2.length * 10.4;                       // ước lượng khi không đo được
+    try{
+      if(typeof document !== 'undefined'){
+        const cx = document.createElement('canvas').getContext('2d');
+        cx.font = 'bold 18.67px "Times New Roman", "Liberation Serif", serif';   // 14pt
+        const m = cx.measureText(T.orgLine2).width;
+        if(m > 0) textPx = m;
+      }
+    }catch(_){}
+    const lineW = Math.round(Math.min(textPx, mergedPx - 8));
+    const startPx = Math.max(0, Math.round((mergedPx - lineW) / 2));
+    const colA = colPx(13.140625);
+    const l1 = startPx < colA ? { nativeCol:0, nativeColOff:startPx * 9525 } : { nativeCol:1, nativeColOff:(startPx - colA) * 9525 };
+    ws.addImage(imgId, { tl:{ ...l1, nativeRow:1, nativeRowOff:257175 }, ext:{ width:lineW, height:1 } });
     ws.addImage(imgId, { tl:{ nativeCol:2, nativeColOff:1609725, nativeRow:1, nativeRowOff:row2Emu - 19050 }, ext:{ width:224, height:1 } });
 
     return wb.xlsx.writeBuffer();
